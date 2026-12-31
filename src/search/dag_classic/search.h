@@ -233,11 +233,10 @@ class SearchWorker {
       if (search_->backend_attributes_.runs_on_cpu) {
         task_workers_ = 0;
       } else {
-        int working_threads = std::max(
-            search_->thread_count_.load(std::memory_order_acquire) - 1, 1);
+        int search_threads = 
+            std::max(search_->thread_count_.load(std::memory_order_acquire), 1);
         int hw_threads = static_cast<int>(std::thread::hardware_concurrency());
-        task_workers_ = std::clamp(
-            hw_threads > working_threads ? hw_threads / working_threads - 1 : 0, 0, 4)
+        task_workers_ = std::clamp(hw_threads / search_threads - 1, 0, 4);
       }
     }
     for (int i = 0; i < task_workers_; i++) {
